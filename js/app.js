@@ -48,6 +48,7 @@ let current = null; // current scenario
 let timers = [];
 let storageOk = true;
 let positions = new Map();
+let slowMotion = false;
 
 // ---------- storage ----------
 function load() {
@@ -299,7 +300,7 @@ function setCount(n, total) {
 function play(scenario, opts = {}) {
   clearTimers();
   current = scenario;
-  document.querySelectorAll('.chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.sid === scenario.id)));
+  document.querySelectorAll('#scenario-chips .chip').forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.sid === scenario.id)));
   resetBoardState();
   $('#why').hidden = true;
 
@@ -323,9 +324,10 @@ function play(scenario, opts = {}) {
   setCount(0, total);
   const controlled = new Set();
   let fallenAccounts = 0;
-  const waveGap = instant ? 0 : 1150;
-  const stagger = instant ? 0 : 140;
-  const edgeLead = instant ? 0 : 380;
+  const pace = slowMotion ? 2.6 : 1;
+  const waveGap = instant ? 0 : 1150 * pace;
+  const stagger = instant ? 0 : 140 * pace;
+  const edgeLead = instant ? 0 : 380 * pace;
   const lastWave = Math.max(0, ...result.events.map((e) => e.wave));
 
   // Group events per wave so edges light up from what was held at the start of that wave.
@@ -719,6 +721,11 @@ function init() {
     useProfile(structuredClone(SAMPLE));
   });
   $('#btn-export').addEventListener('click', exportProfile);
+  $('#btn-slow').addEventListener('click', () => {
+    slowMotion = !slowMotion;
+    $('#btn-slow').setAttribute('aria-pressed', String(slowMotion));
+    if (current) play(current);
+  });
   $('#file-import').addEventListener('change', importProfile);
   $('#btn-wipe').addEventListener('click', wipe);
 
