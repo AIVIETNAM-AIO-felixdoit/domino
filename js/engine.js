@@ -314,6 +314,33 @@ export function rankFixes(profile, limit = 3) {
     .slice(0, limit);
 }
 
+/**
+ * A step-by-step plan: keep taking the single best fix until nothing helps.
+ * Returns { start, steps: [{ fix, total, worst, money }] } where totals are fallout scores.
+ */
+export function planFixes(profile, maxSteps = 6) {
+  const snapshot = (p) => {
+    const a = assess(p);
+    // Money accounts that fall in at least one realistic scenario.
+    const atRisk = new Set();
+    for (const row of a.rows) for (const id of row.result.fallen) {
+      const acc = p.accounts.find((x) => x.id === id);
+      if (acc && acc.kind === 'money') atRisk.add(id);
+    }
+    return { total: a.total, worst: a.worst ? (a.worst.result.seedBlocked ? 0 : a.worst.loss.accounts) : 0, money: atRisk.size };
+  };
+  let p = profile;
+  const start = snapshot(p);
+  const steps = [];
+  for (let i = 0; i < maxSteps; i++) {
+    const best = rankFixes(p, 1)[0];
+    if (!best) break;
+    p = applyFix(p, best.fix);
+    steps.push({ fix: best.fix, ...snapshot(p) });
+  }
+  return { start, steps };
+}
+
 // ---------- Validation (used for import and for edits) ----------
 
 export function sanitize(input) {

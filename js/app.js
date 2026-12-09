@@ -1,5 +1,5 @@
 import {
-  TWOFA, KINDS, SAMPLE, scenarios, takeoverScenario, simulate, assess, rankFixes, applyFix,
+  TWOFA, KINDS, SAMPLE, scenarios, takeoverScenario, simulate, assess, rankFixes, applyFix, planFixes,
   sanitize, repair, layout, isCritical,
 } from './engine.js';
 
@@ -460,6 +460,8 @@ function renderFixes() {
     list.innerHTML = '<li class="empty-fix">No single change Domino knows about lowers your fallout further. Nice work, and keep your recovery options up to date.</li>';
   }
 
+  renderPlan();
+
   const applied = $('#applied');
   applied.hidden = !history.length;
   $('#applied-list').innerHTML = '';
@@ -477,6 +479,36 @@ function renderFixes() {
     $('#applied-list').append(li);
   });
 }
+function renderPlan() {
+  const box = $('#plan');
+  const plan = planFixes(profile, 6);
+  if (!plan.steps.length) { box.hidden = true; return; }
+  box.hidden = false;
+  const pts = [{ label: 'Now', ...plan.start }, ...plan.steps.map((s, i) => ({ label: String(i + 1), ...s }))];
+  const W = 300, H = 150, top = 22, base = H - 22, gap = 6;
+  const bw = (W - gap * (pts.length - 1)) / pts.length;
+  const max = Math.max(1, plan.start.total);
+  const mix = (r) => {
+    // red at full fallout -> green at zero
+    const a = [200, 64, 47], b = [46, 125, 91];
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * (1 - r))).join(',')})`;
+  };
+  const svg = $('#plan-chart');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `Fallout score drops from ${plan.start.total} to ${plan.steps.at(-1).total} over ${plan.steps.length} steps.`);
+  svg.innerHTML = pts.map((p, i) => {
+    const h = Math.max(3, ((base - top) * p.total) / max);
+    const x = i * (bw + gap);
+    return `<g class="pbar" style="animation-delay:${i * 0.09}s">
+      <rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="4" fill="${mix(p.total / max)}"/>
+      <text x="${x + bw / 2}" y="${base - h - 6}" text-anchor="middle" class="pv">${p.total}</text>
+      <text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" class="pl">${p.label}</text></g>`;
+  }).join('') + `<line x1="0" x2="${W}" y1="${base}" y2="${base}" class="pbase"/>`;
+  const list = $('#plan-list');
+  list.innerHTML = plan.steps.map((s) => `<li><b>${esc(s.fix.title)}</b><span>worst case ${s.worst} · money accounts at risk ${s.money}</span></li>`).join('');
+  list.setAttribute('aria-label', `Starting point: worst case ${plan.start.worst} accounts, ${plan.start.money} money accounts at risk.`);
+}
+
 const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
 function doFix(fix) {
@@ -721,6 +753,7 @@ function init() {
     useProfile(structuredClone(SAMPLE));
   });
   $('#btn-export').addEventListener('click', exportProfile);
+  $('#btn-print').addEventListener('click', () => window.print());
   $('#btn-slow').addEventListener('click', () => {
     slowMotion = !slowMotion;
     $('#btn-slow').setAttribute('aria-pressed', String(slowMotion));

@@ -275,6 +275,29 @@ select, input[type="text"], input:not([type]) {
 .limits summary { cursor: pointer; font-weight: 600; }
 .limits ul { padding-left: 18px; color: var(--ink-2); }
 
+/* ---------- plan ---------- */
+.plan { margin-top: 6px; }
+.plan-chart { width: 100%; height: auto; display: block; margin: 4px 0 8px; }
+.plan-chart .pv { font: 700 11px var(--font); fill: var(--ink); }
+.plan-chart .pl { font: 600 10.5px var(--font); fill: var(--ink-3); }
+.plan-chart .pbase { stroke: var(--ink); stroke-width: 1.5; }
+.pbar { transform-box: fill-box; transform-origin: 50% 100%; animation: grow .8s cubic-bezier(.22,1,.36,1) both; }
+@keyframes grow { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
+.plan-list { margin: 0 0 10px; padding-left: 20px; display: grid; gap: 5px; font-size: 13px; }
+.plan-list b { display: block; }
+.plan-list span { color: var(--ink-3); font-size: 12px; }
+
+@media print {
+  .topbar .top-actions, .accounts, .stage, #worst, #fix-title, .fixes > .sub, #fix-list, #applied, .limits, .foot, .banner, #btn-print, .skip { display: none !important; }
+  body { background: #fff; }
+  .layout { display: block; padding: 0; }
+  .panel { border: 0; box-shadow: none; padding: 0; }
+  .plan { display: block !important; max-width: 640px; margin: 18px auto 0; padding: 0 12px; }
+  .plan-chart { width: 420px; max-width: 100%; margin: 10px 0 16px; }
+  .plan-list { font-size: 15px; gap: 8px; }
+  .pbar { animation: none; }
+}
+
 /* ---------- dialogs ---------- */
 .dialog {
   border: 2px solid var(--ink); border-radius: 14px; padding: 22px; max-width: 520px; width: calc(100% - 32px);

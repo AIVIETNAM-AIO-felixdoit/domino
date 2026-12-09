@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SAMPLE, scenarios, simulate, assess, rankFixes, applyFix, sanitize, repair, layout, takeoverScenario,
+  SAMPLE, scenarios, simulate, assess, rankFixes, applyFix, planFixes, sanitize, repair, layout, takeoverScenario,
 } from '../js/engine.js';
 
 const sample = () => structuredClone(SAMPLE);
@@ -62,6 +62,18 @@ test('applying a fix does not mutate the original profile', () => {
   const p = sample();
   applyFix(p, { type: 'key', target: 'gmail' });
   assert.equal(p.accounts.find((a) => a.id === 'gmail').twofa, 'sms');
+});
+
+test('the fix plan only goes down and clears money accounts by step two', () => {
+  const plan = planFixes(sample(), 6);
+  assert.equal(plan.start.total, 67);
+  assert.equal(plan.start.worst, 13);
+  assert.equal(plan.start.money, 3);
+  let prev = plan.start.total;
+  for (const s of plan.steps) { assert.ok(s.total < prev); prev = s.total; }
+  assert.equal(plan.steps[0].fix.id, 'key:gmail');
+  assert.equal(plan.steps[1].fix.id, 'pin:phone');
+  assert.equal(plan.steps[1].money, 0);
 });
 
 // --- confusing cases -----------------------------------------------------
