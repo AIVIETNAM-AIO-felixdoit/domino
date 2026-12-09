@@ -1,0 +1,9 @@
+{
+  "name": "Domino: account chain checker",
+  "short_name": "Domino",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3eee4",
+  "theme_color": "#f3eee4",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

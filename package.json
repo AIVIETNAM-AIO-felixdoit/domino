@@ -1,0 +1,12 @@
+{
+  "name": "domino",
+  "version": "1.0.0",
+  "description": "See which accounts fall if one gets taken over, and what stops the chain.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "python -m http.server 5173"
+  },
+  "license": "MIT"
+}
