@@ -6,6 +6,7 @@
 
 <p align="center">
   <a href="https://aivietnam-aio-felixdoit.github.io/domino/"><img alt="Live app" src="https://img.shields.io/badge/live%20app-open-c8402f"></a>
+  <a href="https://youtu.be/-57p1q94Mas"><img alt="Demo video" src="https://img.shields.io/badge/demo-video-c8402f"></a>
   <img alt="Plain JavaScript" src="https://img.shields.io/badge/plain-JavaScript-1e1b18">
   <img alt="Works offline" src="https://img.shields.io/badge/works-offline-2e7d5b">
   <img alt="16 tests passing" src="https://img.shields.io/badge/tests-16%20passing-2e7d5b">
@@ -14,7 +15,7 @@
 
 - 🌐 **[Live app](https://aivietnam-aio-felixdoit.github.io/domino/)**: runs in the browser, no install, no sign-up
 - 🧪 **[Sample mode](https://aivietnam-aio-felixdoit.github.io/domino/?sample)**: opens straight on Maya, a made-up student, and saves nothing
-- 🎬 **2-minute video**: VIDEO_LINK
+- 🎬 **[3-minute video](https://youtu.be/-57p1q94Mas)**: one stolen login, the cascade, and the six-step fix plan
 - 🏆 Built during **SafeSpace Hacks** (Devpost, 2026)
 
 ## The problem
